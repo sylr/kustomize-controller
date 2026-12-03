@@ -512,10 +512,10 @@ github.com/stretchr/testify v1.8.4/go.mod h1:sz/lmYIOXD/1dqDmKjjqLyZ2RngseejIcXl
 github.com/stretchr/testify v1.10.0/go.mod h1:r2ic/lqez/lEtzL7wO/rwa5dbSLXVDPFyf8C91i36aY=
 github.com/stretchr/testify v1.11.1 h1:7s2iGBzp5EwR7/aIZr8ao5+dra3wiQyKjjFuvgVKu7U=
 github.com/stretchr/testify v1.11.1/go.mod h1:wZwfW3scLgRK+23gO65QZefKpKQRnfz6sD981Nm4B6U=
-github.com/sylr/kustomize/api v0.21.2-0.20260403151805-8f810fb2817b h1:E7tvHXhu2COaNnBBfzO3u5DivFpQxfaqx95SfYdLSxs=
-github.com/sylr/kustomize/api v0.21.2-0.20260403151805-8f810fb2817b/go.mod h1:tv9iJLLWmE+Y5QRd1adqFyRlgCINUAnaRT12FOwp79g=
-github.com/sylr/kustomize/kyaml v0.21.2-0.20260403151805-8f810fb2817b h1:QWLwudhEXD4cWYzCOogwoRQ7TSbixiHzcFL+ckAYN8A=
-github.com/sylr/kustomize/kyaml v0.21.2-0.20260403151805-8f810fb2817b/go.mod h1:hmxADesM3yUN2vbA5z1/YTBnzLJ1dajdqpQonwBL1FQ=
+github.com/sylr/kustomize/api v0.21.2-0.20261203142507-89a0a402a606 h1:O+U0/PttuBMOH7L+Ijz1TRH+lgor81/u7CnCPDTAzjU=
+github.com/sylr/kustomize/api v0.21.2-0.20261203142507-89a0a402a606/go.mod h1:Tvbb9Ri/wA8oQzTofs+pTTiqfDMBJnOVYzXHwN4rmuk=
+github.com/sylr/kustomize/kyaml v0.21.2-0.20261203142507-89a0a402a606 h1:htA1zZlhbqFGzO56soAC5yAgiGbxsdQqb1vAXoxT9cs=
+github.com/sylr/kustomize/kyaml v0.21.2-0.20261203142507-89a0a402a606/go.mod h1:hmxADesM3yUN2vbA5z1/YTBnzLJ1dajdqpQonwBL1FQ=
 github.com/tidwall/gjson v1.14.2/go.mod h1:/wbyibRr2FHMks5tjHJ5F8dMZh3AcwJEMf5vlfC0lxk=
 github.com/tidwall/gjson v1.18.0 h1:FIDeeyB800efLX89e5a8Y0BNH+LOngJyGrIWxG2FKQY=
 github.com/tidwall/gjson v1.18.0/go.mod h1:/wbyibRr2FHMks5tjHJ5F8dMZh3AcwJEMf5vlfC0lxk=
