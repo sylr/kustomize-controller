@@ -80,8 +80,7 @@ type KustomizationSpec struct {
 	// forces the controller to act on behalf of that Service Account at the
 	// target cluster.
 	// If the --default-service-account flag is set, its value will be used as
-	// a controller level fallback for when KustomizationSpec.ServiceAccountName
-	// is empty.
+	// the default for KustomizationSpec.ServiceAccountName when it is empty.
 	// +optional
 	KubeConfig *meta.KubeConfigReference `json:"kubeConfig,omitempty"`
 
@@ -473,8 +472,4 @@ type KustomizationList struct {
 	metav1.TypeMeta `json:",inline"`
 	metav1.ListMeta `json:"metadata,omitempty"`
 	Items           []Kustomization `json:"items"`
-}
-
-func init() {
-	SchemeBuilder.Register(&Kustomization{}, &KustomizationList{})
 }

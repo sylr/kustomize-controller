@@ -89,8 +89,8 @@ overridden if its key matches a common one.</p>
 <td>
 <code>dependsOn</code><br>
 <em>
-<a href="https://godoc.org/github.com/fluxcd/pkg/apis/meta#DependencyReference">
-[]github.com/fluxcd/pkg/apis/meta.DependencyReference
+<a href="#kustomize.toolkit.fluxcd.io/v1.DependencyReference">
+[]DependencyReference
 </a>
 </em>
 </td>
@@ -162,8 +162,7 @@ When used in combination with KustomizationSpec.ServiceAccountName,
 forces the controller to act on behalf of that Service Account at the
 target cluster.
 If the &ndash;default-service-account flag is set, its value will be used as
-a controller level fallback for when KustomizationSpec.ServiceAccountName
-is empty.</p>
+the default for KustomizationSpec.ServiceAccountName when it is empty.</p>
 </td>
 </tr>
 <tr>
@@ -478,6 +477,11 @@ KustomizationStatus
 </table>
 </div>
 </div>
+<h3 id="kustomize.toolkit.fluxcd.io/v1.Action">Action
+(<code>string</code> alias)</h3>
+<p>Action describes an observable stage of the reconcile loop, from resolving
+the source and dependencies through applying, pruning and finalizing the
+desired state.</p>
 <h3 id="kustomize.toolkit.fluxcd.io/v1.BuildMetadataOption">BuildMetadataOption
 (<code>string</code> alias)</h3>
 <p>
@@ -664,6 +668,13 @@ field.</p>
 </table>
 </div>
 </div>
+<h3 id="kustomize.toolkit.fluxcd.io/v1.DependencyReference">DependencyReference
+</h3>
+<p>
+(<em>Appears on:</em>
+<a href="#kustomize.toolkit.fluxcd.io/v1.KustomizationSpec">KustomizationSpec</a>)
+</p>
+<p>DependencyReference defines a Kustomization dependency on another Kustomization resource.</p>
 <h3 id="kustomize.toolkit.fluxcd.io/v1.IgnoreRule">IgnoreRule
 </h3>
 <p>
@@ -753,8 +764,8 @@ overridden if its key matches a common one.</p>
 <td>
 <code>dependsOn</code><br>
 <em>
-<a href="https://godoc.org/github.com/fluxcd/pkg/apis/meta#DependencyReference">
-[]github.com/fluxcd/pkg/apis/meta.DependencyReference
+<a href="#kustomize.toolkit.fluxcd.io/v1.DependencyReference">
+[]DependencyReference
 </a>
 </em>
 </td>
@@ -826,8 +837,7 @@ When used in combination with KustomizationSpec.ServiceAccountName,
 forces the controller to act on behalf of that Service Account at the
 target cluster.
 If the &ndash;default-service-account flag is set, its value will be used as
-a controller level fallback for when KustomizationSpec.ServiceAccountName
-is empty.</p>
+the default for KustomizationSpec.ServiceAccountName when it is empty.</p>
 </td>
 </tr>
 <tr>

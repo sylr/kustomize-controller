@@ -1128,6 +1128,10 @@ this feature, see the following docs:
 - [GKE](/flux/integrations/gcp/#for-google-kubernetes-engine)
 - [Generic](https://kubernetes.io/docs/reference/access-authn-authz/authentication/#configuring-the-api-server)
 
+For a complete guide to the ServiceAccount annotations used for object
+identity, including the `spiffe` credential provider, see the
+[Object Identity](/flux/integrations/object-identity/) docs.
+
 Example for an EKS cluster:
 
 ```yaml
@@ -1172,6 +1176,11 @@ or [OpenPGP](https://www.openpgp.org) keys, or with keys from Key Management Ser
 An easy way to do this is limiting the encrypted keys with the flag
 `--encrypted-regex '^(data|stringData)$'` in your `sops encrypt` command.
 
+Resources encrypted with `--encrypted-comment-regex` or `--unencrypted-comment-regex`
+are supported. Since comments are dropped by the Kustomize build, the controller
+decrypts the values that are in the SOPS encrypted format (`ENC[AES256_GCM,...]`)
+and leaves the other values as is.
+
 The `.spec.decryption` field has the following subfields:
 
 - `.provider`: The secrets decryption provider to be used. This field is required and
@@ -1181,16 +1190,19 @@ The `.spec.decryption` field has the following subfields:
 - `.serviceAccountName`: The name of the service account used for
   secret-less authentication with KMS services from cloud providers, and
   with OpenBao/Vault via the
-  [Kubernetes auth method](#openbaovault-kubernetes-auth) (object-level workload
-  identity). This requires the `ObjectLevelWorkloadIdentity` feature gate to be
-  enabled. When unset, the controller falls back to its own ServiceAccount
-  ([controller-level workload identity](#controller-global-decryption)).
+  [Kubernetes auth method](#openbaovault-kubernetes-auth) (object
+  identity). When unset, the controller falls back to its own ServiceAccount
+  ([workload identity](#controller-global-decryption)).
 
 To make a Kustomization react immediately to changes in the referenced Secret
 see [this](#reacting-immediately-to-configuration-dependencies) section.
 
 For a complete guide on how to set up authentication for KMS services from
 cloud providers, see the integration [docs](/flux/integrations/).
+
+For a complete guide to the ServiceAccount annotations used for object
+identity, including the `spiffe` credential provider, see the
+[Object Identity](/flux/integrations/object-identity/) docs.
 
 If a static credential for a given cloud provider is defined inside the secret
 referenced by `.secretRef`, that static credential takes priority over secret-less
@@ -1493,10 +1505,9 @@ When enabled, a Kustomization whose decryption Secret does **not** contain a
 of each encrypted data key as follows:
 
 - The Kubernetes ServiceAccount token is issued for
-  [`.spec.decryption.serviceAccountName`](#decryption) when set (object-level
-  workload identity, which requires the `ObjectLevelWorkloadIdentity` feature
-  gate to be enabled), otherwise for the controller's own ServiceAccount
-  ([controller-level workload identity](#controller-global-decryption)).
+  [`.spec.decryption.serviceAccountName`](#decryption) when set (object
+  identity), otherwise for the controller's own ServiceAccount
+  ([workload identity](#controller-global-decryption)).
 - The token audience is set to the Vault address.
 - The Vault role is derived from the ServiceAccount as `{namespace}_{name}`
   (e.g. a ServiceAccount `sops` in namespace `apps` maps to the role `apps_sops`).
@@ -1870,18 +1881,18 @@ Service-specific configuration:
 - [Azure Key Vault](https://fluxcd.io/flux/integrations/azure/#for-azure-key-vault)
 - [GCP KMS](https://fluxcd.io/flux/integrations/gcp/#for-google-cloud-key-management-service)
 
-Controller-level configuration:
+Workload identity configuration:
 
-- [AWS](https://fluxcd.io/flux/integrations/aws/#at-the-controller-level)
-- [Azure](https://fluxcd.io/flux/integrations/azure/#at-the-controller-level)
-- [GCP](https://fluxcd.io/flux/integrations/gcp/#at-the-controller-level)
+- [AWS](https://fluxcd.io/flux/integrations/aws/#workload-identity)
+- [Azure](https://fluxcd.io/flux/integrations/azure/#workload-identity)
+- [GCP](https://fluxcd.io/flux/integrations/gcp/#workload-identity)
 
 These guides provide detailed instructions for setting up authentication,
 permissions, and controller configuration for each cloud provider.
 
 #### OpenBao/Vault
 
-There are two ways to configure controller-level authentication to OpenBao/Vault
+There are two ways to configure controller-global authentication to OpenBao/Vault
 for SOPS decryption: a static token, or the Kubernetes auth method.
 
 ##### Static token
@@ -1912,11 +1923,10 @@ When SOPS decryption uses OpenBao/Vault with the
 [Kubernetes auth method](#openbaovault-kubernetes-auth), the controller-global
 identity is simply kustomize-controller's own ServiceAccount: a Kustomization
 that sets no [`.spec.decryption.serviceAccountName`](#decryption) authenticates
-to Vault as the controller's ServiceAccount (controller-level workload identity).
+to Vault as the controller's ServiceAccount (workload identity).
 
 Setting `.spec.decryption.serviceAccountName` makes the authentication
-object-level rather than global, and requires the `ObjectLevelWorkloadIdentity`
-feature gate to be enabled.
+use object identity rather than workload identity.
 
 See [OpenBao/Vault Kubernetes auth](#openbaovault-kubernetes-auth) for enabling
 the method (the `--sops-vault-configmap` flag and ConfigMap) and the Vault server
@@ -2310,7 +2320,7 @@ The Condition `message` is updated during the course of the reconciliation to
 report the action being performed at any particular moment such as
 building manifests, detecting drift, etc.
 
-The `Ready` Condition's `status` is also marked as `Unkown`.
+The `Ready` Condition's `status` is also marked as `Unknown`.
 
 #### Ready Kustomization
 

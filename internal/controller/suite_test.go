@@ -44,6 +44,7 @@ import (
 	"github.com/fluxcd/pkg/runtime/conditions"
 	kcheck "github.com/fluxcd/pkg/runtime/conditions/check"
 	"github.com/fluxcd/pkg/runtime/controller"
+	"github.com/fluxcd/pkg/runtime/events"
 	"github.com/fluxcd/pkg/runtime/metrics"
 	"github.com/fluxcd/pkg/runtime/testenv"
 	"github.com/fluxcd/pkg/testserver"
@@ -53,12 +54,13 @@ import (
 )
 
 const (
-	timeout                = time.Second * 30
-	interval               = time.Second * 1
-	reconciliationInterval = time.Second * 5
-	openbaoVersion         = "2.5.4"
-	overrideManagerName    = "node-fetch"
-	sopsAgeSecret          = "sops-age-secret"
+	timeout                         = time.Second * 30
+	interval                        = time.Second * 1
+	reconciliationInterval          = time.Second * 5
+	openbaoVersion                  = "2.5.4"
+	overrideManagerName             = "node-fetch"
+	overrideManagerBeforeDryRunName = "legacy-controller"
+	sopsAgeSecret                   = "sops-age-secret"
 )
 
 var (
@@ -174,17 +176,18 @@ func TestMain(m *testing.M) {
 		kstatusInProgressCheck = kcheck.NewInProgressChecker(testEnv.Client)
 		kstatusInProgressCheck.DisableFetch = true
 		reconciler = &KustomizationReconciler{
-			ControllerName:            controllerName,
-			StatusManager:             fmt.Sprintf("gotk-%s", controllerName),
-			Client:                    testEnv,
-			Mapper:                    testEnv.GetRESTMapper(),
-			APIReader:                 testEnv,
-			EventRecorder:             testEnv.GetEventRecorderFor(controllerName),
-			Metrics:                   testMetricsH,
-			DependencyRequeueInterval: 2 * time.Second,
-			ConcurrentSSA:             4,
-			DisallowedFieldManagers:   []string{overrideManagerName},
-			SOPSAgeSecret:             sopsAgeSecret,
+			ControllerName:               controllerName,
+			StatusManager:                fmt.Sprintf("gotk-%s", controllerName),
+			Client:                       testEnv,
+			Mapper:                       testEnv.GetRESTMapper(),
+			APIReader:                    testEnv,
+			EventRecorder:                createMockEventRecorder(testEnv, controllerName),
+			Metrics:                      testMetricsH,
+			DependencyRequeueInterval:    2 * time.Second,
+			ConcurrentSSA:                4,
+			DisallowedFieldManagers:      []string{overrideManagerName},
+			OverrideManagersBeforeDryRun: []string{overrideManagerBeforeDryRunName},
+			SOPSAgeSecret:                sopsAgeSecret,
 		}
 		if err := (reconciler).SetupWithManager(ctx, testEnv, KustomizationReconcilerOptions{
 			WatchConfigsPredicate:      predicate.Not(predicate.Funcs{}),
@@ -196,6 +199,15 @@ func TestMain(m *testing.M) {
 	}, m.Run)
 
 	os.Exit(code)
+}
+
+func createMockEventRecorder(testEnv *testenv.Environment, controllerName string) events.Recorder {
+	logger := ctrl.Log.WithName("events")
+	eventRecorder, err := events.NewRecorder(logger, "", controllerName, events.WithManager(testEnv))
+	if err != nil {
+		panic(fmt.Sprintf("Failed to create event recorder: %v", err))
+	}
+	return eventRecorder
 }
 
 var letterRunes = []rune("abcdefghijklmnopqrstuvwxyz1234567890")
@@ -239,27 +251,6 @@ func isReconcileFailure(k *kustomizev1.Kustomization) bool {
 func logStatus(t *testing.T, k *kustomizev1.Kustomization) {
 	sts, _ := yaml.Marshal(k.Status)
 	t.Log(string(sts))
-}
-
-func getEvents(objName string, annotations map[string]string) []corev1.Event {
-	var result []corev1.Event
-	events := &corev1.EventList{}
-	_ = k8sClient.List(ctx, events)
-	for _, event := range events.Items {
-		if event.InvolvedObject.Name == objName {
-			if annotations == nil && len(annotations) == 0 {
-				result = append(result, event)
-			} else {
-				for ak, av := range annotations {
-					if event.GetAnnotations()[ak] == av {
-						result = append(result, event)
-						break
-					}
-				}
-			}
-		}
-	}
-	return result
 }
 
 func createNamespace(name string) error {

@@ -12,11 +12,11 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@df4cb1c069e1874edd31b4311f1884172cec0e10 # v6.0.3
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Setup Go
-        uses: actions/setup-go@4a3601121dd01d1626a1e23e37211e3254c1c06c # v6.4.0
+        uses: actions/setup-go@b7ad1dad31e06c5925ef5d2fc7ad053ef454303e # v7.0.0
         with:
-          go-version: 1.26.x
+          go-version: 1.27.x
           cache-dependency-path: |
             **/go.sum
             **/go.mod
@@ -42,9 +42,9 @@ jobs:
       contents: read # for reading the repository code.
     steps:
       - name: Test suite setup
-        uses: fluxcd/gha-workflows/.github/actions/setup-kubernetes@v0.11.0
+        uses: fluxcd/gha-workflows/.github/actions/setup-kubernetes@v0.17.0
         with:
-          go-version: 1.26.x
+          go-version: 1.27.x
       - name: Build container image
         run: |
           make docker-build IMG=test/kustomize-controller:latest \
@@ -133,9 +133,9 @@ jobs:
       contents: read # for reading the repository code.
     steps:
       - name: Test suite setup
-        uses: fluxcd/gha-workflows/.github/actions/setup-kubernetes@v0.11.0
+        uses: fluxcd/gha-workflows/.github/actions/setup-kubernetes@v0.17.0
         with:
-          go-version: 1.26.x
+          go-version: 1.27.x
       - name: Setup SOPS
         uses: fluxcd/pkg/actions/sops@main
       - name: Setup Flux CLI
@@ -148,5 +148,29 @@ jobs:
       - name: Run SOPS OpenBao/Vault multi-cluster e2e
         # Reuses the "kind" cluster the setup action created and adds a second one.
         run: hack/ci/sops-openbao-e2e.sh
+        env:
+          IMG: test/kustomize-controller:latest
+  kubeconfig-remote:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read # for reading the repository code.
+    steps:
+      - name: Test suite setup
+        # The custom kind config sets the ServiceAccount issuer URL used by the
+        # remote cluster's OIDC authenticator.
+        uses: fluxcd/gha-workflows/.github/actions/setup-kubernetes@v0.17.0
+        with:
+          go-version: 1.27.x
+          kind-config: hack/ci/kubeconfig-primary-kind.yaml
+      - name: Setup Flux CLI
+        uses: fluxcd/flux2/action@main
+      - name: Build container image
+        run: |
+          make docker-build IMG=test/kustomize-controller:latest \
+            BUILD_PLATFORMS=linux/amd64 \
+            BUILD_ARGS="--load"
+      - name: Run remote kubeconfig e2e
+        # Reuses the "kind" cluster the setup action created and adds a second one.
+        run: hack/ci/kubeconfig-e2e.sh
         env:
           IMG: test/kustomize-controller:latest
